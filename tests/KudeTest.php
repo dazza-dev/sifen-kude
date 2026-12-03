@@ -133,6 +133,18 @@ class KudeTest extends TestCase
         $this->assertStringNotContainsString('TOTAL DE LA OPERACIÓN', $html);
     }
 
+    public function test_summary_ticket_has_no_item_or_tax_detail(): void
+    {
+        $kude = (new Kude($this->fixture('invoice')))->setFormat(Kude::SUMMARY);
+        $html = $kude->toHtml();
+
+        $this->assertStringContainsString('Cantidad total de ítems</td><td class="num">3</td>', $html);
+        $this->assertStringContainsString('1.095.000', $html);
+        $this->assertStringNotContainsString('INF012', $html);
+        $this->assertStringNotContainsString('Liquidación del IVA', $html);
+        $this->assertStringStartsWith('%PDF-', $kude->render());
+    }
+
     public function test_logo_is_embedded(): void
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'kude-logo');

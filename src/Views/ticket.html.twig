@@ -48,6 +48,11 @@
 {% endfor %}
 
 <hr>
+{% if summary %}
+<table>
+    <tr><td>Cantidad total de ítems</td><td class="num">{{ items|length }}</td></tr>
+</table>
+{% else %}
 <table>
     <thead>
         <tr>
@@ -68,6 +73,7 @@
     {% endfor %}
     </tbody>
 </table>
+{% endif %}
 
 {% if totals %}
 <hr>
@@ -78,7 +84,7 @@
 </table>
 {% endif %}
 
-{% if totals and has_iva %}
+{% if totals and has_iva and not summary %}
 <hr>
 <table>
     <tr><td colspan="2" class="bold">Detalle de totales</td></tr>

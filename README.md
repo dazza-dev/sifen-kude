@@ -21,6 +21,7 @@ $kude = new Kude($signedXml); // rDE firmado con gCamFuFD/dCarQR (string o DOMDo
 
 $pdf = $kude->render();                    // A4, string PDF
 $kude->setFormat(Kude::TICKET)->save('/ruta/kude.pdf'); // cinta de 80 mm
+$kude->setFormat(Kude::SUMMARY)->render();  // cinta resumen: sin detalle de ítems ni impuestos (MT §13.7)
 $kude->setLogo('/ruta/logo.png');          // logo del emisor (PNG, JPEG o GIF local)
 $html = $kude->toHtml();                   // HTML usado para el PDF
 ```

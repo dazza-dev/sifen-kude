@@ -24,6 +24,11 @@ class Kude
     public const TICKET = 'ticket';
 
     /**
+     * Ticket without item and tax detail (MT §13.7)
+     */
+    public const SUMMARY = 'summary';
+
+    /**
      * Ticket width in points (80 mm)
      */
     public const TICKET_WIDTH = 226.77;
@@ -43,11 +48,11 @@ class Kude
     }
 
     /**
-     * Set the format: a4 or ticket (80 mm)
+     * Set the format: a4, ticket (80 mm) or summary (80 mm without item detail)
      */
     public function setFormat(string $format): self
     {
-        if (! in_array($format, [self::A4, self::TICKET], true)) {
+        if (! in_array($format, [self::A4, self::TICKET, self::SUMMARY], true)) {
             throw new KudeException("Unsupported KuDE format: {$format}");
         }
 
@@ -82,8 +87,9 @@ class Kude
 
         $twig = new Environment(new FilesystemLoader(__DIR__.'/Views'), ['autoescape' => 'html', 'strict_variables' => true]);
 
-        return $twig->render($this->format.'.html.twig', [
+        return $twig->render(($this->format === self::A4 ? self::A4 : self::TICKET).'.html.twig', [
             ...$data,
+            'summary' => $this->format === self::SUMMARY,
             'logo' => $this->logo,
             'qr' => $this->qr($data['qr_url']),
         ]);
@@ -96,7 +102,7 @@ class Kude
     {
         $html = $this->toHtml();
 
-        if ($this->format === self::TICKET) {
+        if ($this->format !== self::A4) {
             $bottom = 0.0;
             $this->pdf($html, 14400, function (Frame $frame) use (&$bottom) {
                 [, $y, , $height] = $frame->get_border_box();
