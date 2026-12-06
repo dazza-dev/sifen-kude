@@ -1,0 +1,52 @@
+{
+  "name": "dazza-dev/sifen-kude",
+  "description": "Paquete para generar el KuDE (representación gráfica en PDF con código QR) de los documentos electrónicos del SIFEN (Paraguay).",
+  "keywords": [
+    "sifen",
+    "dnit",
+    "kude",
+    "pdf",
+    "factura electrónica",
+    "paraguay"
+  ],
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-dom": "*",
+    "ext-gd": "*",
+    "chillerlan/php-qrcode": "^5.0",
+    "dompdf/dompdf": "^3.1",
+    "twig/twig": "^3.19"
+  },
+  "require-dev": {
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^10.5 || ^11.0"
+  },
+  "scripts": {
+    "test": "phpunit",
+    "analyse": "phpstan analyse --no-progress"
+  },
+  "config": {
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "optimize-autoloader": true
+  },
+  "minimum-stability": "stable",
+  "authors": [
+    {
+      "name": "Andres Daza",
+      "email": "adaza90@outlook.com"
+    }
+  ],
+  "autoload": {
+    "psr-4": {
+      "DazzaDev\\SifenKude\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "DazzaDev\\SifenKude\\Tests\\": "tests/"
+    }
+  }
+}

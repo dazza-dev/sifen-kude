@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>KuDE de {{ title }} {{ number }}</title>
+<style>
+    @page { margin: 8px 10px; }
+    body { font-family: helvetica, sans-serif; font-size: 7.5px; color: #000; }
+    .center { text-align: center; }
+    .bold { font-weight: bold; }
+    .logo { max-height: 45px; max-width: 160px; }
+    hr { border: 0; border-top: 1px dashed #000; margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: 1px 0; vertical-align: top; }
+    th { text-align: left; border-bottom: 1px solid #000; }
+    .num { text-align: right; white-space: nowrap; }
+    .qr img { width: 100px; height: 100px; }
+    .cdc { background: #c9d9ec; padding: 2px; font-weight: bold; font-size: 7px; }
+</style>
+</head>
+<body>
+
+<div class="center">
+    {% if logo %}<img class="logo" src="{{ logo }}" alt=""><br>{% endif %}
+    <div class="bold">{{ issuer.name }}</div>
+    {% if issuer.fantasy_name %}<div>{{ issuer.fantasy_name }}</div>{% endif %}
+    <div>RUC: {{ issuer.ruc }}</div>
+    {% if issuer.address %}<div>{{ issuer.address }}</div>{% endif %}
+    {% if issuer.city %}<div>Ciudad: {{ issuer.city }}</div>{% endif %}
+    {% if issuer.phone %}<div>Teléfono: {{ issuer.phone }}</div>{% endif %}
+    {% if issuer.email %}<div>{{ issuer.email }}</div>{% endif %}
+    {% for activity in issuer.activities %}<div>{{ activity }}</div>{% endfor %}
+</div>
+
+<hr>
+<table>
+    <tr><td>Timbrado</td><td>: {{ stamp.number }}</td></tr>
+    <tr><td>Inicio de vigencia</td><td>: {{ stamp.start_date }}</td></tr>
+    <tr><td>{{ title }}</td><td>: {{ number }}</td></tr>
+    <tr><td>Fecha y hora de emisión</td><td>: {{ emission_date }}</td></tr>
+    {% if operation.condition %}<tr><td>Condición de venta</td><td>: {{ operation.condition }}</td></tr>{% endif %}
+    {% if operation.currency and operation.currency != 'PYG' %}<tr><td>Moneda</td><td>: {{ operation.currency }} {{ operation.exchange_rate }}</td></tr>{% endif %}
+    {% if note_reason %}<tr><td>Motivo</td><td>: {{ note_reason }}</td></tr>{% endif %}
+</table>
+
+{% for document in associated %}
+<div>{{ document.type }}: {% if document.cdc %}{{ document.cdc }}{% else %}{{ document.stamp }} {{ document.number }}{% endif %}</div>
+{% endfor %}
+
+<hr>
+{% if summary %}
+<table>
+    <tr><td>Cantidad total de ítems</td><td class="num">{{ items|length }}</td></tr>
+</table>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>Cód.</th>
+            <th>Descripción</th>
+            <th class="num">Cant.</th>
+            {% if totals %}<th class="num">Total</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+        <tr>
+            <td>{{ item.code }}</td>
+            <td>{{ item.description }}</td>
+            <td class="num">{{ item.quantity }}</td>
+            {% if totals %}<td class="num">{{ item.total }}</td>{% endif %}
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+{% if totals %}
+<hr>
+<table>
+    {% if totals.discount %}<tr><td>Total descuentos</td><td class="num">{{ totals.discount }}</td></tr>{% endif %}
+    <tr><td class="bold">Total</td><td class="num bold">{{ totals.total }}</td></tr>
+    {% if totals.total_gs %}<tr><td>Total en guaraníes</td><td class="num">{{ totals.total_gs }}</td></tr>{% endif %}
+</table>
+{% endif %}
+
+{% if totals and has_iva and not summary %}
+<hr>
+<table>
+    <tr><td colspan="2" class="bold">Detalle de totales</td></tr>
+    <tr><td>Exentas</td><td class="num">{{ totals.exempt }}</td></tr>
+    <tr><td>Gravadas 5%</td><td class="num">{{ totals.rate5 }}</td></tr>
+    <tr><td>Gravadas 10%</td><td class="num">{{ totals.rate10 }}</td></tr>
+    <tr><td colspan="2" class="bold">Liquidación del IVA</td></tr>
+    <tr><td>IVA 5%</td><td class="num">{{ totals.iva5 }}</td></tr>
+    <tr><td>IVA 10%</td><td class="num">{{ totals.iva10 }}</td></tr>
+    <tr><td>Total IVA</td><td class="num">{{ totals.iva }}</td></tr>
+</table>
+{% endif %}
+
+<hr>
+<table>
+    <tr><td>Cliente</td><td>: {{ receiver.name }}</td></tr>
+    <tr><td>{{ receiver.document_label }}</td><td>: {{ receiver.document }}</td></tr>
+</table>
+
+<hr>
+<div class="center">
+    <div class="qr"><img src="{{ qr }}" alt="QR"></div>
+    <div>Consulte la validez de esta {{ title }} con el número de CDC impreso abajo en:</div>
+    <div class="bold">{{ consult_url }}</div>
+    <div class="cdc">{{ cdc }}</div>
+    <div class="bold" style="margin-top: 3px">ESTE DOCUMENTO ES UNA REPRESENTACIÓN GRÁFICA DE UN DOCUMENTO ELECTRÓNICO (XML)</div>
+    {% if info %}
+        <div style="margin-top: 3px">Información de interés del facturador electrónico emisor.</div>
+        {% for line in info %}<div>{{ line }}</div>{% endfor %}
+    {% endif %}
+</div>
+
+</body>
+</html>
